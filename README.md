@@ -1,4 +1,4 @@
-# 🚀 Ad Generator — Gerador de Anúncios de Ofertas com IA, n8n e WhatsApp
+# 🚀 Ad Generator: gerador de anúncios para afiliados Mercado Livre e Amazon
 
 Solução completa de engenharia e automação de processos voltada para operações de afiliados, transformando a coleta, estruturação, copywriting com Inteligência Artificial e distribuição de ofertas em um fluxo automatizado, escalável e de alta conversão.
 
@@ -8,54 +8,81 @@ Solução completa de engenharia e automação de processos voltada para operaç
 
 ## 📌 Sobre o Projeto
 
+O **Ad Generator** é um **Chatbot Gerador de Anúncios para Afiliados** desenvolvido para transformar uma rotina manual e repetitiva em um processo automatizado de ponta a ponta, reduzindo drasticamente o trabalho operacional e aumentando a produtividade e a escala na divulgação de ofertas.
+
 ### O Contexto e a Dor de Negócio
 
-No mercado de marketing de afiliados (Mercado Livre, Amazon, Shopee e outros grandes marketplaces), o faturamento está diretamente correlacionado à velocidade e constância na publicação de promoções, cupons e oportunidades.
+Grupos de ofertas compartilham diariamente produtos de grandes marketplaces como **Mercado Livre** e **Amazon**. Nesse modelo, afiliados divulgam links rastreados e recebem comissões pelas compras realizadas por meio deles.
 
-No entanto, o processo tradicional é estritamente manual e repetitivo. Para publicar uma única oferta, o operador precisa:
+Antes da automação, o processo tradicional era estritamente manual e repetitivo. Para publicar uma única oferta, o operador precisava:
 
-1. Encontrar o produto em promoção.
-2. Acessar o marketplace e validar os preços (atual vs. original).
-3. Coletar o nome do produto e a imagem principal.
-4. Conferir a existência de cupons ativos e regras de frete.
-5. Gerar e anexar o link de afiliado.
-6. Redigir manualmente um texto persuasivo (copy) com emojis e formatação adequada.
-7. Publicar a imagem e o texto em dezenas de grupos e canais no WhatsApp ou Telegram.
+1. Pesquisar o produto em promoção no marketplace.
+2. Validar os preços (atual vs. original), imagens principais e regras de frete.
+3. Conferir e coletar cupons de desconto ativos.
+4. Gerar e anexar o link de afiliado.
+5. Redigir manualmente os textos promocionais (copy) com emojis e formatação adequada.
+6. Publicar a imagem e o texto, oferta por oferta, nos grupos e canais do WhatsApp.
 
-Esse fluxo gera um forte gargalo operacional: **para aumentar o faturamento, é necessário aumentar o trabalho braçal na mesma proporção**.
+Esse fluxo gerava um forte gargalo operacional: **para aumentar o faturamento, era necessário aumentar o trabalho braçal na mesma proporção**.
 
-### A Solução
+### A Solução e Fluxo Ponta a Ponta
 
-O **Ad Generator** transforma essa rotina manual em um pipeline automatizado de ponta a ponta:
+O **Ad Generator** resolve esse gargalo unificando todo o ciclo em um único bot autônomo:
 
 ```text
-Link → Scraping → Processamento → IA → Oferta Formatada → WhatsApp
+WhatsApp (envio dos links) → Webhook → PostgreSQL → Fila → Web Scraping → IA → WhatsApp (publicação)
 ```
 
-| Modelo                          | Fluxo de Ação                                                                                      |
-| :------------------------------ | :--------------------------------------------------------------------------------------------------- |
-| **Antes (Manual)**        | Pesquisar → Copiar → Formatar → Criar texto → Editar → Copiar imagem → Publicar                |
-| **Depois (Ad Generator)** | **Fornecer o link → Processamento automático → Oferta gerada → Distribuição multicanal** |
+O sistema recebe a mensagem no WhatsApp, registra e enfileira os links no banco de dados, coleta os dados atualizados de cada produto via web scraping, gera o anúncio estruturado com Inteligência Artificial e publica automaticamente no grupo — **tudo pelo mesmo bot**.
 
-### Destaques e Capacidades do Sistema
+| Modelo                    | Fluxo de Ação                                                                             |
+| :------------------------ | :---------------------------------------------------------------------------------------- |
+| **Antes (Manual)**        | Pesquisar produto → Coletar preço, imagem e cupom → Escrever texto → Publicar manualmente |
+| **Depois (Ad Generator)** | **Enviar link(s) no WhatsApp → Fila FIFO → Scraping + IA → Publicação automática**        |
 
-- **Suporte Específico para Marketplaces:** Tratamento dedicado para **Mercado Livre** e **Amazon**, identificando variações de layout, seletores dinâmicos e regras de extração.
-- **Normalização de URLs e Links:** Tratamento robusto de URLs encurtadas, links diretos de afiliados e parâmetros de rastreamento.
-- **Tratamento Automático de Imagens:** Normalização de formatos incompatíveis (como WEBP e PNG) convertendo-os para JPG padronizado antes do disparo.
-- **Detecção Estruturada de Cupons:** Extração e parsing de cupons de desconto diretamente do conteúdo ou mensagem de entrada, repassando-os estruturados para a IA.
-- **Processamento de Múltiplos Produtos (Lote):** Capacidade de receber listas de links e processá-los de forma sequencial com controle de taxa (*rate limiting*) e agregação inteligente de chamadas.
-- **Checkpoints e Tratamento de Erros:** Rastreamento do ciclo de vida da requisição (desde o carregamento do DOM até a geração final da mensagem), facilitando diagnóstico e reexecução.
+### Fila, Distribuição e Confiabilidade
 
-### Evolução Profissional e Engenharia
+- **Fila FIFO sem Duplicidades:** Seleção de até **5 ofertas por execução**, em ordem **FIFO** (*First-In, First-Out*), garantindo controle rigoroso de duplicidade.
+- **Cadência Diária:** Envios automáticos a cada hora, das **8h às 20h**, totalizando até **65 anúncios/dia** no grupo **Compra Inteligente**.
+- **Higienização Automática:** Limpeza diária da fila e expurgo de registros antigos para manter a saúde do banco.
+- **Cache, Lock e Reuso (Redis):** Controle de lock e cache de anúncios já gerados para evitar que a IA processe novamente o mesmo conteúdo.
+- **Tratamento de Exceções e Observabilidade:** Monitoramento contínuo e envio de **alerta proativo no WhatsApp do administrador** em caso de falha ou fila vazia.
+- **Suporte Específico para Marketplaces:** Tratamento dedicado para **Mercado Livre** e **Amazon**, incluindo normalização de URLs encurtadas, conversão automática de imagens (`WEBP`/`PNG` para `JPG`) e extração estruturada de cupons.
 
-Mais do que utilizar diversas ferramentas isoladas, este projeto consolidou conceitos arquiteturais essenciais:
+### System Design e Evolução Técnica
 
-- Integração modular entre APIs REST e serviços heterogêneos.
-- Web scraping resiliente com automação headless (Playwright).
-- Orquestração de workflows de dados e lógica condicional com n8n.
-- Persistência relacional (PostgreSQL) e cache de alta performance (Redis).
-- Containerização e padronização de ambientes com Docker e Docker Compose.
-- Engenharia de prompts com IA para copywriting orientado a conversão, eliminando alucinações e mantendo fidelidade aos dados reais do produto.
+Mais do que integrar ferramentas isoladas, este projeto aplicou **System Design na prática**:
+
+- **Processamento assíncrono** e orquestração de workflows com **n8n** e Webhooks.
+- **Filas e persistência relacional** com **PostgreSQL** (`agendamentos` e `historico_agendamentos`).
+- **Cache, lock e idempotência** com **Redis**.
+- **Web scraping resiliente** com **Python + FastAPI + Playwright**.
+- **Tolerância a falhas e observabilidade** com checkpoints de execução, fallback de IA e alertas no WhatsApp.
+- **Containerização** dos microsserviços com **Docker Compose** e integração com o site **Compra Inteligente** hospedado na **Vercel**.
+- **Integração avançada com WhatsApp (Evolution API)** para construção de bots autônomos reutilizáveis.
+
+---
+
+## 🖼️ Visão Visual do Projeto (Carrossel)
+
+Abaixo está a apresentação visual completa do **Ad Generator**, detalhando o problema, a arquitetura, os workflows do n8n, o banco de dados, os containers e o resultado final entregue no grupo:
+
+<p align="center">
+  <img src="assets/ad-generator-slides/slide_01_capa_alternativa_infografico.png" alt="Slide 01 - Capa e Visão Geral" width="270" />
+  <img src="assets/ad-generator-slides/slide_02.png" alt="Slide 02 - O Problema" width="270" />
+  <img src="assets/ad-generator-slides/slide_03.png" alt="Slide 03" width="270" />
+  <img src="assets/ad-generator-slides/slide_04.png" alt="Slide 04" width="270" />
+  <img src="assets/ad-generator-slides/slide_05.png" alt="Slide 05" width="270" />
+  <img src="assets/ad-generator-slides/slide_06.png" alt="Slide 06" width="270" />
+  <img src="assets/ad-generator-slides/slide_07.png" alt="Slide 07" width="270" />
+  <img src="assets/ad-generator-slides/slide_08.png" alt="Slide 08" width="270" />
+  <img src="assets/ad-generator-slides/slide_09.png" alt="Slide 09" width="270" />
+  <img src="assets/ad-generator-slides/slide_10.png" alt="Slide 10" width="270" />
+  <img src="assets/ad-generator-slides/slide_11.png" alt="Slide 11" width="270" />
+  <img src="assets/ad-generator-slides/slide_12.png" alt="Slide 12" width="270" />
+  <img src="assets/ad-generator-slides/slide_13.png" alt="Slide 13" width="270" />
+  <img src="assets/ad-generator-slides/slide_14.png" alt="Slide 14 - Encerramento" width="270" />
+</p>
 
 ---
 
@@ -64,6 +91,8 @@ Mais do que utilizar diversas ferramentas isoladas, este projeto consolidou conc
 ### Visão Geral da Arquitetura
 
 Um dos pilares do projeto é a **separação clara de responsabilidades**: o orquestrador não deve executar tarefas pesadas de renderização de navegador, assim como os coletores não devem cuidar de regras de negócio ou de mensageria.
+
+![Arquitetura do Gerador de Anúncios](assets/Arquitetura%20do%20Gerador%20de%20An%C3%BAncios.png)
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────────────┐
@@ -120,14 +149,17 @@ Um dos pilares do projeto é a **separação clara de responsabilidades**: o orq
 | **Copywriting**      | `Inteligência Artificial (Gemini)` | Processa o JSON estruturado do produto e produz a mensagem final de vendas, aplicando técnicas de persuasão, gatilhos de urgência e links rastreados. |
 | **Gateway WhatsApp** | `Evolution API` *(ou WAHA)*       | Conecta instâncias do WhatsApp via QR Code/Webhook, provendo envio de mensagens de texto, mídias e tratamento de eventos em tempo real.                |
 | **Cache & Filas**    | `Redis`                             | Garante controle de taxa de requisições, idempotência (evitando envio repetido de ofertas) e cache de sessões da API do WhatsApp.                    |
-| **Banco de Dados**   | `PostgreSQL`                        | Persistência das instâncias do WhatsApp, histórico de publicações, fila de agendamento de links e métricas de meta diária.                        |
+| **Banco de Dados**   | `PostgreSQL`                        | Persistência das instâncias do WhatsApp, histórico de publicações (`historico_agendamentos`), fila de agendamento de links (`agendamentos`) e métricas de meta diária.                        |
 | **Infraestrutura**   | `Docker Compose`                    | Padroniza e isola toda a stack em containers conectados por uma rede interna unificada (`evolution_n8n_net`).                                          |
+| **Frontend / Vitrine** | `Vercel (Compra Inteligente)`       | Site vitrine **Compra Inteligente** integrado à operação de divulgação de ofertas.                                                                     |
 
 ---
 
 ## 🤖 Workflow AdGenerator v5 — Triggers, Horários e Comandos do Bot
 
 O workflow principal [AdGenerator_v5.json](<file:///e:/N8N%20Waha%20Local/AdGenerator_v5.json>) implementa inteligência de roteamento de comandos, agendamentos cronometrados, controle de metas diárias e envio para o grupo oficial de afiliados.
+
+![Workflow completo do AdGenerator no n8n](assets/n8n-project-workflow-preview.png)
 
 ### 1. Triggers e Agendamentos Cron
 
@@ -495,6 +527,8 @@ docker compose down
 ---
 
 ## 🐳 Detalhamento dos Containers da Stack
+
+![Containers Docker em execução no Docker Desktop](assets/docker-container-preview.png)
 
 ### 1. `n8n` — Workflow Automation
 
